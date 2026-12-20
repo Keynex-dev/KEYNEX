@@ -21,29 +21,19 @@ assets/vendor/lenis.min.js  smooth-scroll library (MIT)
 favicon*, icon-*.png, og-image.png, site.webmanifest, sitemap.xml, robots.txt
 ```
 
-## Before going live
+## Still to replace
 
-Replace these placeholders. Use your editor's **find and replace in folder**, because the header and footer are repeated in every page:
-
-| Placeholder | What it is |
-| --- | --- |
-| `+00 000 000 0000` and `tel:+000000000000` | phone number |
-| `000000000000` (in `wa.me/` links and `data-whatsapp`) | WhatsApp number, digits only, international format |
-| `City, Country` and `City%2C%20Country` | address |
-| `https://keynex.example` | your real domain (canonical links, social previews, sitemap, robots.txt) |
-| social links in the footer | LinkedIn, Instagram, GitHub, X |
+The footer's LinkedIn, Instagram, GitHub and X links go to those sites' home pages. Replace them with your own profiles (find and replace in folder, because the footer is repeated in every page).
 
 The portfolio projects are marked **Concept**. Replace them with real work when you have it.
 
 ## Quotation form
 
-The form is set up in `contact.html` (see the comment above `<form id="contact-form">`).
+When a visitor submits, their own email app opens with the request filled in, addressed to dev.keynex@gmail.com, and they press send. They are also offered a WhatsApp button. The settings are on `<form id="contact-form">` in `contact.html`.
 
-- **As set up now:** enquiries are sent automatically, in the background, to dev.keynex@gmail.com through [FormSubmit](https://formsubmit.co) (free, no account). The visitor just sees "Thank you".
-- **One-time activation:** the very first enquiry makes FormSubmit send an "Activate form" email to dev.keynex@gmail.com. Click the link in it; enquiries arriving after that are delivered. Do this from the live website (FormSubmit doesn't accept submissions from a page opened as a file on your computer). Check the spam folder if the activation email doesn't show up.
-- **Replying:** each enquiry email's reply-to is the customer's address, so pressing Reply in Gmail answers them directly.
-- **To use another service** (for example Formspree), paste its URL into `data-endpoint`. If it needs an access key (for example Web3Forms), add it inside the form as `<input type="hidden" name="access_key" value="...">`; hidden inputs are sent along with the enquiry.
-- **To go back to opening the visitor's email app**, set `data-endpoint=""`.
+## Hosting
+
+The site is published with GitHub Pages at https://keynex.lk. `CNAME` holds the domain and `.nojekyll` serves the files as they are: keep both.
 
 ## Editing content
 
