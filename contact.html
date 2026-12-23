@@ -108,7 +108,7 @@
     <noscript>
       <style>
         /* Without JavaScript: no loading screen, and the menu is listed at the top on phones. */
-        #pre-load, .menu-button { display: none !important; }
+        #pre-load, .menu-button, #contact-form, .form-card-head p { display: none !important; }
         @media (max-width: 1023px) {
           .mobile-menu { position: static !important; visibility: visible !important; clip-path: none !important; }
           .mobile-item { opacity: 1 !important; transform: none !important; }
@@ -245,8 +245,13 @@
                               instead, put the URL of a mail script or form service here (JSON POST).
               data-email    : where enquiries are addressed.
               data-whatsapp : WhatsApp number (international format, digits only).
+              method        : "dialog" means the browser itself never sends anything, so no details can end
+                              up in the address bar. assets/js/main.js does the sending.
             -->
-            <form class="contact-form" id="contact-form" action="mailto:dev.keynex@gmail.com?subject=Quotation%20request" method="post" enctype="text/plain" data-endpoint="" data-email="dev.keynex@gmail.com" data-whatsapp="94788187184">
+            <noscript>
+              <div class="legal"><p class="lead">This form needs JavaScript. Please email us at <a href="mailto:dev.keynex@gmail.com">dev.keynex@gmail.com</a> or <a href="https://wa.me/94788187184">message us on WhatsApp</a> instead.</p></div>
+            </noscript>
+            <form class="contact-form" id="contact-form" method="dialog" data-endpoint="" data-email="dev.keynex@gmail.com" data-whatsapp="94788187184">
               <fieldset class="form-section">
                 <legend><span>01</span> Your details</legend>
                 <div class="form-grid">
