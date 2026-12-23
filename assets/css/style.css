@@ -98,6 +98,7 @@
   inset: 7%;
   /* Sized from the stage's width (cqw resolves against .g-stage, the
      nearest container), so the illustration scales as one unit. */
+  font-size: 7px; /* older browsers */
   font-size: 1.8cqw;
   display: grid;
   gap: 1.4em;
@@ -113,7 +114,8 @@
   inset: 8% 10%;
 }
 .g-project.is-large .g-grid {
-  inset: 9% 18%;
+  inset: 9% 16%;
+  font-size: 1.6cqw;
 }
 .g-dashboard {
   grid-template-columns: 2.6em 1.75fr 1fr;
@@ -495,6 +497,8 @@
     radial-gradient(circle at 70% 68%, var(--o1) 0 26%, transparent 27%),
     radial-gradient(circle at 32% 32%, rgba(255, 255, 255, 0.5) 0 13%, transparent 14%),
     linear-gradient(160deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.06));
+  /* Without this the circle repeats as a green line along the left border. */
+  background-origin: border-box;
 }
 .g-site-cards {
   display: grid;
@@ -601,7 +605,10 @@
   --mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
   --container: 1180px;
-  --gutter: clamp(18px, 4vw, 48px);
+  /* Side padding: never less than the notch of a phone held sideways. */
+  --gutter: max(clamp(18px, 4vw, 48px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
   --section-y: clamp(72px, 8vw, 120px);
   --radius-section: clamp(26px, 3vw, 44px);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -664,7 +671,10 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-wrap: break-word;
+  overflow-x: hidden; /* older browsers */
   overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
 }
 h1,
 h2,
@@ -677,6 +687,12 @@ dl,
 dd,
 figure {
   margin: 0;
+}
+/* No paragraph ends in a single lonely word (browsers that can). */
+p,
+li,
+summary {
+  text-wrap: pretty;
 }
 ul,
 ol {
@@ -857,7 +873,7 @@ button {
   font-weight: 400;
   font-variation-settings: normal;
   font-stretch: normal;
-  font-size: 0.28em;
+  font-size: max(0.28em, 15px);
   letter-spacing: 0;
   text-transform: lowercase;
   vertical-align: 0.9em;
@@ -989,19 +1005,33 @@ button {
 .btn::after {
   top: -4px;
 }
-.btn:hover::before,
 .btn:focus-visible::before {
   bottom: 0;
   width: 80%;
   height: 50%;
   border-radius: 30px;
 }
-.btn:hover::after,
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover::before {
+    bottom: 0;
+    width: 80%;
+    height: 50%;
+    border-radius: 30px;
+  }
+}
 .btn:focus-visible::after {
   top: 0;
   width: 80%;
   height: 50%;
   border-radius: 30px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover::after {
+    top: 0;
+    width: 80%;
+    height: 50%;
+    border-radius: 30px;
+  }
 }
 .btn-glass {
   position: relative;
@@ -1043,9 +1073,13 @@ button {
   transition: transform 0.6s var(--ease);
   pointer-events: none;
 }
-.btn:hover .btn-glass::before,
 .btn:focus-visible .btn-glass::before {
   transform: skewX(45deg) translateX(320%);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover .btn-glass::before {
+    transform: skewX(45deg) translateX(320%);
+  }
 }
 .btn-text {
   position: relative;
@@ -1055,9 +1089,13 @@ button {
   flex: none;
   transition: transform 0.45s var(--ease);
 }
-.btn:hover .btn-arrow,
 .btn:focus-visible .btn-arrow {
   transform: translateX(3px);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover .btn-arrow {
+    transform: translateX(3px);
+  }
 }
 .btn:active .btn-glass {
   transform: scale(0.97);
@@ -1098,11 +1136,35 @@ button {
 .text-link .icon {
   transition: transform 0.4s var(--ease);
 }
-.text-link:hover .icon:last-child {
-  transform: translateX(4px);
+@media (hover: hover) and (pointer: fine) {
+  .text-link:hover .icon {
+    transform: translateX(4px);
+  }
+  .text-link.is-back:hover .icon {
+    transform: translateX(-4px);
+  }
 }
-.text-link:hover .icon:first-child:not(:last-child) {
-  transform: translateX(-4px);
+/* Small links get a finger-sized hit area without changing how they look. */
+.text-link,
+.breadcrumb a,
+.tag-list li,
+.footer-brand,
+.footer-bottom a {
+  position: relative;
+}
+.text-link::after,
+.breadcrumb a::after,
+.footer-brand::after,
+.footer-bottom a::after {
+  content: '';
+  position: absolute;
+  inset: -11px -8px;
+}
+/* The whole pill is the link, not just its text. */
+.tag-list a::after {
+  content: '';
+  position: absolute;
+  inset: -4px -1px;
 }
 
 /* ═══════════════════════ Small components ═══════════════════════ */
@@ -1114,6 +1176,7 @@ button {
   height: 50px;
   flex: none;
   border-radius: 16px;
+  background: rgba(143, 209, 165, 0.16); /* older browsers */
   background: color-mix(in srgb, var(--kicker) 16%, transparent);
   color: var(--kicker);
   transition: transform 0.5s var(--ease);
@@ -1146,8 +1209,10 @@ button {
   font-size: 13px;
   color: var(--fg-2);
 }
-.tag-list a:hover {
-  color: var(--kicker);
+@media (hover: hover) and (pointer: fine) {
+  .tag-list a:hover {
+    color: var(--kicker);
+  }
 }
 .chip {
   height: 44px;
@@ -1163,9 +1228,11 @@ button {
     color 0.3s var(--ease),
     border-color 0.3s var(--ease);
 }
-.chip:hover {
-  border-color: var(--fg);
-  color: var(--fg);
+@media (hover: hover) and (pointer: fine) {
+  .chip:hover {
+    border-color: var(--fg);
+    color: var(--fg);
+  }
 }
 .chip.is-active {
   background: var(--fg);
@@ -1193,8 +1260,10 @@ button {
 .breadcrumb a {
   transition: color 0.3s;
 }
-.breadcrumb a:hover {
-  color: var(--mint);
+@media (hover: hover) and (pointer: fine) {
+  .breadcrumb a:hover {
+    color: var(--mint);
+  }
 }
 .card-grid {
   display: grid;
@@ -1216,13 +1285,15 @@ button {
     border-color 0.5s var(--ease),
     transform 0.6s var(--ease);
 }
-.card:hover {
-  background: var(--card-hover);
-  border-color: color-mix(in srgb, var(--kicker) 40%, transparent);
-  transform: translateY(-4px);
-}
-.card:hover .icon-badge {
-  transform: rotate(-6deg) scale(1.06);
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    background: var(--card-hover);
+    border-color: color-mix(in srgb, var(--kicker) 40%, transparent);
+    transform: translateY(-4px);
+  }
+  .card:hover .icon-badge {
+    transform: rotate(-6deg) scale(1.06);
+  }
 }
 .card h3,
 .why-item h3,
@@ -1281,7 +1352,7 @@ button {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: start;
-  padding: 16px var(--gutter);
+  padding: calc(16px + var(--safe-top)) var(--gutter) 16px;
   pointer-events: none;
   transition: transform 0.7s var(--ease);
 }
@@ -1325,9 +1396,11 @@ button {
     background-color 0.3s var(--ease),
     color 0.3s var(--ease);
 }
-.nav-link:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
+@media (hover: hover) and (pointer: fine) {
+  .nav-link:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+  }
 }
 .nav-link.is-active {
   background: var(--paper);
@@ -1340,8 +1413,8 @@ button {
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  margin-top: -16px;
-  padding: 18px 22px 15px;
+  margin-top: calc(-16px - var(--safe-top));
+  padding: calc(18px + var(--safe-top)) 22px 15px;
   border-radius: 0 0 26px 26px;
   background: var(--forest);
   color: var(--paper);
@@ -1350,8 +1423,10 @@ button {
     padding 0.6s var(--ease),
     background-color 0.4s;
 }
-.header-badge:hover {
-  background: var(--forest-2);
+@media (hover: hover) and (pointer: fine) {
+  .header-badge:hover {
+    background: var(--forest-2);
+  }
 }
 .header-badge-mark {
   width: 54px;
@@ -1360,8 +1435,10 @@ button {
     width 0.6s var(--ease),
     transform 0.6s var(--ease);
 }
-.header-badge:hover .header-badge-mark {
-  transform: translateY(-2px) scale(1.04);
+@media (hover: hover) and (pointer: fine) {
+  .header-badge:hover .header-badge-mark {
+    transform: translateY(-2px) scale(1.04);
+  }
 }
 .header-badge-word {
   height: 14px;
@@ -1376,7 +1453,7 @@ button {
     height 0.6s var(--ease);
 }
 .is-scrolled .header-badge {
-  padding: 14px 18px 12px;
+  padding: calc(14px + var(--safe-top)) 18px 12px;
 }
 .is-scrolled .header-badge-mark {
   width: 44px;
@@ -1446,7 +1523,8 @@ button {
   display: flex;
   flex-direction: column;
   overflow-y: auto;
-  padding: 120px var(--gutter) 32px;
+  overscroll-behavior: contain;
+  padding: calc(120px + var(--safe-top)) var(--gutter) calc(32px + var(--safe-bottom));
   background: var(--forest-deep);
   visibility: hidden;
   clip-path: inset(0 0 100% 0);
@@ -1498,10 +1576,8 @@ button {
 }
 
 .mobile-quote {
-  margin-top: 32px;
-}
-.mobile-quote {
   display: flex;
+  margin-top: 32px;
 }
 
 /* ═══════════════════════ Heroes ═══════════════════════ */
@@ -1512,6 +1588,7 @@ button {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  min-height: calc(100vh + var(--radius-section) + 12px); /* older browsers */
   min-height: calc(100svh + var(--radius-section) + 12px);
   padding: 150px 0 calc(110px + var(--radius-section));
   overflow: hidden;
@@ -1618,7 +1695,7 @@ button {
 .hero-scroll {
   position: absolute;
   bottom: calc(30px + var(--radius-section) + 12px);
-  left: max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter)));
+  left: max(var(--gutter), calc((100% - var(--container)) / 2));
   display: flex;
   align-items: center;
   gap: 12px;
@@ -1677,7 +1754,8 @@ button {
 .service-hero-grid .hero-actions {
   margin-top: 34px;
 }
-.not-found .display {
+/* Project pages and the 404 page: label, title and text sit directly in the container. */
+.page-hero > .container > .display {
   margin: 18px 0 22px;
 }
 .not-found .hero-actions {
@@ -1701,16 +1779,18 @@ button {
     box-shadow 0.6s var(--ease),
     border-color 0.6s var(--ease);
 }
-.glass-frame:hover {
-  border-color: color-mix(in srgb, var(--glow) 55%, transparent);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--glow) 35%, transparent),
-    0 0 42px -6px color-mix(in srgb, var(--glow) 55%, transparent),
-    0 34px 70px -28px color-mix(in srgb, var(--glow) 60%, transparent);
-  transform: translateY(-5px);
-}
-.glass-frame:hover .g-grid {
-  transform: scale(1.025);
+@media (hover: hover) and (pointer: fine) {
+  .glass-frame:hover {
+    border-color: color-mix(in srgb, var(--glow) 55%, transparent);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--glow) 35%, transparent),
+      0 0 42px -6px color-mix(in srgb, var(--glow) 55%, transparent),
+      0 34px 70px -28px color-mix(in srgb, var(--glow) 60%, transparent);
+    transform: translateY(-5px);
+  }
+  .glass-frame:hover .g-grid {
+    transform: scale(1.025);
+  }
 }
 
 /* Frosted glass box (Why-us cards, project cards). */
@@ -1739,14 +1819,16 @@ button {
   background: linear-gradient(120deg, rgba(255, 255, 255, 0.12) 0%, transparent 38%);
   pointer-events: none;
 }
-.glass:hover {
-  border-color: color-mix(in srgb, var(--glow) 60%, transparent);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 0 0 1px color-mix(in srgb, var(--glow) 30%, transparent),
-    0 0 38px -4px color-mix(in srgb, var(--glow) 50%, transparent),
-    0 30px 70px -26px color-mix(in srgb, var(--glow) 55%, transparent);
-  transform: translateY(-5px);
+@media (hover: hover) and (pointer: fine) {
+  .glass:hover {
+    border-color: color-mix(in srgb, var(--glow) 60%, transparent);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      0 0 0 1px color-mix(in srgb, var(--glow) 30%, transparent),
+      0 0 38px -4px color-mix(in srgb, var(--glow) 50%, transparent),
+      0 30px 70px -26px color-mix(in srgb, var(--glow) 55%, transparent);
+    transform: translateY(-5px);
+  }
 }
 .glass-icon {
   display: grid;
@@ -1760,8 +1842,10 @@ button {
   box-shadow: 0 10px 26px -8px color-mix(in srgb, var(--glow) 75%, transparent);
   transition: transform 0.6s var(--ease);
 }
-.glass:hover .glass-icon {
-  transform: scale(1.08) rotate(-6deg);
+@media (hover: hover) and (pointer: fine) {
+  .glass:hover .glass-icon {
+    transform: scale(1.08) rotate(-6deg);
+  }
 }
 
 /* Soft coloured light behind sections that hold glass. */
@@ -1879,8 +1963,10 @@ button {
 .service-tile-media .g-grid {
   transition: transform 0.9s var(--ease);
 }
-.service-tile:hover .service-tile-media .g-grid {
-  transform: scale(1.03);
+@media (hover: hover) and (pointer: fine) {
+  .service-tile:hover .service-tile-media .g-grid {
+    transform: scale(1.03);
+  }
 }
 .service-tile-body {
   display: flex;
@@ -1929,7 +2015,7 @@ button {
 .why-index {
   font-family: var(--mono);
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(255, 255, 255, 0.64);
 }
 .why-item h3 {
   margin: 26px 0 10px;
@@ -1974,6 +2060,7 @@ button {
 .cta-text {
   max-width: 50ch;
   color: var(--fg-2);
+  text-wrap: balance;
 }
 
 /* ═══════════════════════ Services ═══════════════════════ */
@@ -2064,9 +2151,11 @@ button {
     background-color 0.5s var(--ease),
     transform 0.6s var(--ease);
 }
-.step:hover {
-  background: var(--card-hover);
-  transform: translateY(-4px);
+@media (hover: hover) and (pointer: fine) {
+  .step:hover {
+    background: var(--card-hover);
+    transform: translateY(-4px);
+  }
 }
 .step-num {
   display: block;
@@ -2102,8 +2191,10 @@ button {
   cursor: pointer;
   transition: color 0.3s;
 }
-.faq-item summary:hover {
-  color: var(--kicker);
+@media (hover: hover) and (pointer: fine) {
+  .faq-item summary:hover {
+    color: var(--kicker);
+  }
 }
 .faq-item summary::-webkit-details-marker {
   display: none;
@@ -2169,11 +2260,25 @@ button {
 .project-media .g-grid {
   transition: transform 0.9s var(--ease);
 }
-.project-card:hover .project-media .g-grid {
-  transform: scale(1.03);
+@media (hover: hover) and (pointer: fine) {
+  .project-card:hover .project-media .g-grid {
+    transform: scale(1.03);
+  }
 }
 .project-card .project-body {
   padding: 20px 14px 14px;
+}
+/* A project on its own is laid out sideways, so it fills the row. */
+@media (min-width: 641px) {
+  .project-grid.three > .project-card:only-child {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    gap: clamp(8px, 2vw, 28px);
+  }
+  .project-grid.three > .project-card:only-child .project-media {
+    flex: 0 0 48%;
+  }
 }
 .concept-badge {
   position: absolute;
@@ -2184,12 +2289,18 @@ button {
   border-radius: 999px;
   background: rgba(5, 5, 5, 0.6);
   font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.1em;
+  font-size: 11px;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--paper);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+}
+/* Small previews: the little toolbar moves aside for the Concept badge. */
+@container (max-width: 330px) {
+  .g-project .g-foot {
+    justify-content: flex-end;
+  }
 }
 .concept-badge.inline {
   position: static;
@@ -2222,8 +2333,10 @@ button {
 .project-name a {
   transition: color 0.3s;
 }
-.project-name a:hover {
-  color: var(--kicker);
+@media (hover: hover) and (pointer: fine) {
+  .project-name a:hover {
+    color: var(--kicker);
+  }
 }
 .project-overview {
   font-size: 15px;
@@ -2271,15 +2384,25 @@ button {
   font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--fg-3);
+  color: rgba(255, 255, 255, 0.64);
 }
 .project-pager {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 16px;
+  gap: 16px 32px;
+  position: relative;
   padding-top: 26px;
-  border-top: 1px solid var(--rule);
+}
+/* The rule lines up with the content, not the container's outer edge. */
+.project-pager::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: var(--gutter);
+  right: var(--gutter);
+  height: 1px;
+  background: var(--rule);
 }
 
 /* ═══════════════════════ About ═══════════════════════ */
@@ -2444,12 +2567,15 @@ button {
   resize: vertical;
 }
 .field textarea::placeholder {
-  color: rgba(255, 255, 255, 0.35);
+  color: rgba(255, 255, 255, 0.55);
+  opacity: 1;
 }
-.field input:hover,
-.field select:hover,
-.field textarea:hover {
-  border-color: rgba(255, 255, 255, 0.5);
+@media (hover: hover) and (pointer: fine) {
+  .field input:hover,
+  .field select:hover,
+  .field textarea:hover {
+    border-color: rgba(255, 255, 255, 0.5);
+  }
 }
 .field input:focus,
 .field select:focus,
@@ -2478,6 +2604,7 @@ button {
 }
 .select select {
   padding-right: 32px;
+  -webkit-appearance: none;
   appearance: none;
 }
 .select .icon {
@@ -2542,6 +2669,11 @@ button {
   font-size: 13px;
   color: var(--fg-3);
 }
+.form-note a {
+  color: var(--fg-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .form-error {
   margin-top: 14px;
   font-size: 14px;
@@ -2570,6 +2702,35 @@ button {
   max-width: 44ch;
   margin-bottom: 10px;
   color: var(--fg-2);
+  text-wrap: balance;
+}
+.form-done strong {
+  font-weight: 600;
+  color: #fff;
+}
+.form-done .hero-actions {
+  justify-content: center;
+}
+.form-done-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 20px;
+}
+.form-done-links button {
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--mint);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+/* The "required fields" hint only belongs to the form itself. */
+.form-card.is-done .form-card-head p {
+  display: none;
 }
 .form-done-icon {
   display: grid;
@@ -2621,35 +2782,12 @@ button {
 }
 .contact-list a {
   font-weight: 500;
-  word-break: break-word;
   transition: color 0.3s;
 }
-.contact-list a:hover {
-  color: var(--mint);
-}
-
-.socials {
-  display: flex;
-  gap: 10px;
-}
-.socials a {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 50%;
-  transition:
-    background-color 0.3s,
-    border-color 0.3s,
-    color 0.3s,
-    transform 0.5s var(--ease);
-}
-.socials a:hover {
-  border-color: var(--mint);
-  background: var(--mint);
-  color: var(--black);
-  transform: translateY(-3px);
+@media (hover: hover) and (pointer: fine) {
+  .contact-list a:hover {
+    color: var(--mint);
+  }
 }
 
 /* ── Legal ── */
@@ -2676,7 +2814,7 @@ button {
 /* ═══════════════════════ Footer ═══════════════════════ */
 
 .site-footer {
-  padding: clamp(80px, 9vw, 120px) 0 32px;
+  padding: clamp(80px, 9vw, 120px) 0 calc(32px + var(--safe-bottom));
   color: rgba(255, 255, 255, 0.68);
 }
 
@@ -2699,8 +2837,10 @@ button {
 .footer-bottom a {
   transition: color 0.3s;
 }
-.footer-bottom a:hover {
-  color: #fff;
+@media (hover: hover) and (pointer: fine) {
+  .footer-bottom a:hover {
+    color: #fff;
+  }
 }
 
 /* Footer: brand on the left, round contact + social buttons on the right. */
@@ -2711,16 +2851,12 @@ button {
   align-items: center;
   gap: 28px;
 }
+/* Several groups of round buttons (contact, social…) sit side by side. */
 .footer-links-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
-}
-.footer-divider {
-  width: 1px;
-  height: 28px;
-  background: rgba(255, 255, 255, 0.14);
+  gap: 14px 24px;
 }
 .round-links {
   display: flex;
@@ -2743,7 +2879,6 @@ button {
     transform 0.5s var(--ease),
     box-shadow 0.5s var(--ease);
 }
-.round-link:hover,
 .round-link:focus-visible {
   border-color: var(--mint);
   background: var(--mint);
@@ -2751,17 +2886,32 @@ button {
   transform: translateY(-4px);
   box-shadow: 0 12px 30px -10px rgba(143, 209, 165, 0.6);
 }
+@media (hover: hover) and (pointer: fine) {
+  .round-link:hover {
+    border-color: var(--mint);
+    background: var(--mint);
+    color: var(--black);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px -10px rgba(143, 209, 165, 0.6);
+  }
+}
 .round-link .icon {
   transition: transform 0.5s var(--ease);
 }
-.round-link:hover .icon {
-  transform: scale(1.1) rotate(-6deg);
+@media (hover: hover) and (pointer: fine) {
+  .round-link:hover .icon {
+    transform: scale(1.1) rotate(-6deg);
+  }
 }
-/* Small label that rises above the button on hover/focus. */
+/* Small label that rises above the button on hover/focus (mouse and keyboard only: a
+   phone has no hover). The first and last labels line up with their button's edge,
+   so they never reach past the side of the screen. */
 .round-link-tip {
+  --x: -50%;
   position: absolute;
   bottom: calc(100% + 10px);
   left: 50%;
+  display: none;
   padding: 6px 10px;
   border-radius: 8px;
   background: var(--paper);
@@ -2771,15 +2921,32 @@ button {
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
-  transform: translate(-50%, 6px);
+  transform: translate(var(--x), 6px);
   transition:
     opacity 0.3s var(--ease),
     transform 0.4s var(--ease);
 }
-.round-link:hover .round-link-tip,
+.round-links li:first-child .round-link-tip {
+  --x: 0;
+  left: 0;
+}
+.round-links li:last-child .round-link-tip {
+  --x: 0;
+  right: 0;
+  left: auto;
+}
 .round-link:focus-visible .round-link-tip {
   opacity: 1;
-  transform: translate(-50%, 0);
+  transform: translate(var(--x), 0);
+}
+@media (hover: hover) and (pointer: fine) {
+  .round-link-tip {
+    display: block;
+  }
+  .round-link:hover .round-link-tip {
+    opacity: 1;
+    transform: translate(var(--x), 0);
+  }
 }
 .footer-wordmark-wrap {
   margin-top: clamp(56px, 8vw, 110px);
@@ -2999,6 +3166,8 @@ button {
   width: 20px;
   height: auto;
 }
+/* The dot steps aside over links, so it never covers a letter or an icon. */
+.cursor-link .cursor-dot,
 .cursor-label .cursor-dot,
 .cursor-text .cursor-dot {
   opacity: 0;
@@ -3031,7 +3200,7 @@ button {
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) {
     .hero-bg,
-.hero-mark {
+    .hero-mark {
       animation: hero-drift linear both;
       animation-timeline: scroll(root);
       animation-range: 0 100vh;
@@ -3070,8 +3239,6 @@ button {
 }
 .package-tabs {
   justify-content: center;
-}
-.package-tabs {
   margin-bottom: 48px;
 }
 .tier-grid {
@@ -3176,6 +3343,7 @@ button {
 .addon-wrap {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  align-items: start; /* keeps the rows of both tables level */
   gap: 0 40px;
   padding: 6px 28px;
 }
@@ -3228,7 +3396,7 @@ button {
   font-weight: 400;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--fg-3);
+  color: var(--fg-2);
 }
 .compare tbody th {
   font-weight: 500;
@@ -3332,7 +3500,7 @@ button {
   font-weight: 600;
   line-height: 1.3;
 }
-.next-steps p {
+.next-steps li p {
   margin-top: 4px;
   font-size: 14px;
   color: var(--fg-2);
@@ -3403,8 +3571,10 @@ button {
   border-radius: 14px;
   transition: background-color 0.3s var(--ease);
 }
-.contact-row.is-link:hover {
-  background: rgba(255, 255, 255, 0.05);
+@media (hover: hover) and (pointer: fine) {
+  .contact-row.is-link:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
 }
 .contact-icon {
   display: grid;
@@ -3417,13 +3587,14 @@ button {
   color: var(--mint);
   transition: transform 0.5s var(--ease);
 }
-.contact-row.is-link:hover .contact-icon {
-  transform: rotate(-6deg) scale(1.06);
+@media (hover: hover) and (pointer: fine) {
+  .contact-row.is-link:hover .contact-icon {
+    transform: rotate(-6deg) scale(1.06);
+  }
 }
 .contact-value {
   display: block;
   font-weight: 500;
-  word-break: break-word;
 }
 .contact-whatsapp {
   width: 100%;
@@ -3433,7 +3604,7 @@ button {
 
 /* Contact: full-width form (4 fields per row) with the contact details as a strip below. */
 .contact-grid {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
 }
 .form-card {
@@ -3458,20 +3629,29 @@ button {
 .contact-aside {
   position: static;
 }
+/* Title and WhatsApp button on the first row, the details in one line below. */
 .contact-aside .contact-card {
   display: grid;
-  grid-template-columns: auto repeat(4, minmax(0, 1fr)) auto;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
   align-items: center;
-  gap: 8px 20px;
-  padding: 20px 28px;
+  gap: 20px 28px;
+  padding: 28px clamp(24px, 3.5vw, 44px);
 }
 .contact-aside .contact-card > .h4 {
+  grid-column: 1 / span 2;
   margin: 0;
 }
 .contact-aside .contact-list {
   display: contents;
 }
+.contact-aside .contact-value {
+  white-space: nowrap;
+}
 .contact-aside .contact-whatsapp {
+  grid-column: 3 / span 2;
+  grid-row: 1;
+  justify-self: end;
   width: auto;
   margin: 0;
 }
@@ -3481,16 +3661,34 @@ button {
   }
   .contact-aside .contact-card {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 28px;
   }
-  .contact-aside .contact-card > .h4,
-.contact-aside .contact-whatsapp {
-    grid-column: 1 / -1;
+  .contact-aside .contact-card > .h4 {
+    grid-column: 1;
+  }
+  .contact-aside .contact-whatsapp {
+    grid-column: 2;
   }
 }
 @media (max-width: 640px) {
   .contact-form .form-grid,
-.contact-aside .contact-card {
-    grid-template-columns: 1fr;
+  .contact-aside .contact-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .contact-aside .contact-card {
+    gap: 6px;
+  }
+  .contact-aside .contact-card > .h4 {
+    margin-bottom: 6px;
+  }
+  .contact-aside .contact-value {
+    white-space: normal;
+  }
+  .contact-aside .contact-whatsapp {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: stretch;
+    margin-top: 16px;
   }
 }
 
@@ -3512,21 +3710,27 @@ button {
   .why-item:nth-child(n + 4) {
     grid-column: span 3;
   }
-  
 }
 
 @media (max-width: 1023px) {
+  /* The next section overlaps the hero by its rounded corner: leave that much more room. */
+  .page-hero:has(+ .section-muted) {
+    padding-bottom: calc(56px + var(--radius-section));
+  }
   .contact-hero-grid {
     grid-template-columns: 1fr;
-  }
-  .contact-aside {
-    position: static;
   }
   .tier-grid {
     grid-template-columns: 1fr;
     max-width: 520px;
     margin: 0 auto;
     gap: 30px;
+  }
+  .tier-summary {
+    min-height: 0;
+  }
+  .compare.addon-table thead th {
+    letter-spacing: 0.04em;
   }
   .nav-group {
     display: none;
@@ -3535,18 +3739,37 @@ button {
     display: inline-flex;
   }
   .site-header {
-    padding-top: 12px;
+    padding-top: calc(12px + var(--safe-top));
   }
   .header-badge {
     grid-column: 2;
-    margin-top: -12px;
-    padding: 14px 16px 12px;
+    margin-top: calc(-12px - var(--safe-top));
+    padding: calc(14px + var(--safe-top)) 16px 12px;
   }
   .header-badge-mark {
     width: 42px;
   }
   .header-right {
     grid-column: 3;
+  }
+  /* The header returns while scrolling up: fade the page out behind it, so text
+     never shows through around the logo and the menu button. */
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -24px;
+    z-index: -1;
+    background: linear-gradient(180deg, rgba(5, 5, 5, 0.94) 0%, rgba(5, 5, 5, 0.8) 55%, transparent 100%);
+    opacity: 0;
+    transition: opacity 0.4s var(--ease);
+    pointer-events: none;
+  }
+  .site-header.is-scrolled::before {
+    opacity: 1;
+  }
+  .menu-open .site-header::before {
+    background: linear-gradient(180deg, var(--forest-deep) 55%, transparent 100%);
+    opacity: 1;
   }
   /* The mark sits above the copy instead of beside it. */
   .hero {
@@ -3566,71 +3789,122 @@ button {
     display: none;
   }
   .service-hero-grid,
-.about-hero,
-.split,
-.project-details,
-.contact-grid {
-    grid-template-columns: 1fr;
+  .split,
+  .project-details {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .service-hero-visual {
-    max-width: 640px;
-  }
-  .service-tiles {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .about-mark {
-    max-width: 280px;
+  .about-hero {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.7fr);
+    gap: 32px;
   }
   .card-grid.three,
-.card-grid.four,
-.project-grid.three,
-.tech-grid,
-.steps {
+  .card-grid.four,
+  .project-grid.three,
+  .tech-grid,
+  .steps {
     grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Tablets: the service picture spans the whole row, in the wide shape of the project pages. */
+@media (min-width: 641px) and (max-width: 1023px) {
+  .service-hero-visual .g-stage {
+    aspect-ratio: 16 / 8.5;
+  }
+  .service-hero-visual .g-grid {
+    inset: 9% 13%;
+    font-size: 1.6cqw;
+  }
+}
+/* Two columns: a last, unpaired project fills the row instead of leaving a gap. */
+@media (min-width: 641px) and (max-width: 1023px) {
+  .project-grid.three > .project-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+  .project-grid.three > .project-card:last-child:nth-child(odd) .project-media {
+    flex: 0 0 48%;
   }
 }
 
 @media (max-width: 860px) {
   .service-grid,
-.project-grid,
-.mv-grid {
-    grid-template-columns: 1fr;
+  .project-grid,
+  .mv-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .about-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+  .about-mark {
+    width: min(62vw, 240px);
+    margin: 0 auto;
   }
 }
 
 @media (max-width: 640px) {
   .addon-wrap {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     padding: 6px 18px;
   }
-  /* Second table's header is redundant once stacked. */
+  /* Stacked, the two tables read as one: no second header, no missing line. */
   .addon-wrap .addon-table + .addon-table thead {
     display: none;
   }
+  .addon-wrap .addon-table:first-child tbody tr:last-child > * {
+    border-bottom: 1px solid var(--rule);
+  }
+  /* The comparison fits the screen, no sideways scrolling. */
+  .compare-wrap:not(.addon-wrap) {
+    padding: 4px 14px;
+  }
+  .compare:not(.addon-table) {
+    min-width: 0;
+    font-size: 13.5px;
+    line-height: 1.35;
+  }
+  .compare:not(.addon-table) th,
+  .compare:not(.addon-table) td {
+    padding: 15px 5px;
+  }
+  .compare:not(.addon-table) thead th {
+    font-size: 11px;
+    letter-spacing: 0.02em;
+  }
+  .compare:not(.addon-table) td {
+    font-size: 1rem;
+    white-space: nowrap;
+  }
   .pricing-notes ul {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .package-tabs {
     justify-content: flex-start;
   }
   /* Phones: image on top, text below. */
   .service-card {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .service-card-body {
     padding: 4px 8px 10px;
   }
   .card-grid.three,
-.card-grid.four,
-.project-grid.three,
-.tech-grid,
-.steps,
-.why-grid,
-.form-grid {
-    grid-template-columns: 1fr;
+  .card-grid.four,
+  .project-grid.three,
+  .tech-grid,
+  .steps,
+  .why-grid,
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
   .why-item,
-.why-item:nth-child(n + 4) {
+  .why-item:nth-child(n + 4) {
     grid-column: auto;
   }
   /* Services become a swipeable row so the home page stays short on phones. */
@@ -3640,6 +3914,7 @@ button {
     margin: 0 calc(var(--gutter) * -1);
     padding: 6px var(--gutter) 18px;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     scroll-padding-inline: var(--gutter);
     scrollbar-width: none;
@@ -3655,26 +3930,148 @@ button {
     flex-direction: column;
     align-items: flex-start;
   }
+  /* "let's" gets its own line above the big words. */
+  .statement-small {
+    display: block;
+    margin: 0.35em 0 0.2em;
+    line-height: 1.2;
+  }
   .hero-actions {
     width: 100%;
   }
   .hero-actions .btn,
-.form-footer .btn {
+  .form-footer .btn {
     width: 100%;
   }
   .btn-lg {
     --btn-h: 50px;
   }
-  
-  .contact-card {
-    padding: 24px;
+  /* The blur behind these cards is invisible over soft light, but slows phones down. */
+  .glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Very narrow phones: the logo and the menu button need to fit side by side. */
+@media (max-width: 359px) {
+  .header-badge,
+  .is-scrolled .header-badge {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .header-badge-word {
+    margin-right: -0.2em;
+    letter-spacing: 0.2em;
+  }
+  .menu-button {
+    gap: 7px;
+    padding: 0 12px;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+  .hero-label {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+  }
+  .contact-row {
+    gap: 12px;
+  }
+  .contact-value {
+    font-size: 15px;
+  }
+  .compare-wrap:not(.addon-wrap) {
+    padding: 4px 10px;
+  }
+  .compare:not(.addon-table) {
+    font-size: 12.5px;
+  }
+  .compare:not(.addon-table) thead th {
+    letter-spacing: 0;
+  }
+  .compare:not(.addon-table) td {
+    font-size: 0.82rem;
+  }
+  .compare:not(.addon-table) th,
+  .compare:not(.addon-table) td {
+    padding-left: 3px;
+    padding-right: 3px;
+  }
+}
+/* Folded phones (280px): the word "Menu" is enough, and the price table uses narrower lettering. */
+@media (max-width: 300px) {
+  .menu-lines {
+    display: none;
+  }
+  .compare-wrap:not(.addon-wrap) {
+    padding: 4px 8px;
+  }
+  .compare:not(.addon-table) {
+    font-size: 12px;
+  }
+  .compare:not(.addon-table) thead th {
+    font-family: inherit;
+    text-transform: none;
+  }
+  .compare:not(.addon-table) td {
+    font-size: 0.78rem;
+  }
+  .compare:not(.addon-table) th,
+  .compare:not(.addon-table) td {
+    padding-left: 2px;
+    padding-right: 2px;
+  }
+}
+
+/* Phones held sideways: copy and mark side by side, headline on the first screen. */
+@media (max-width: 1023px) and (max-height: 520px) and (orientation: landscape) {
+  .page-hero {
+    padding-top: 112px;
+  }
+  .hero {
+    justify-content: center;
+    padding: 96px 0 calc(44px + var(--radius-section));
+  }
+  .hero-mark {
+    top: 50%;
+    right: var(--gutter);
+    width: 34vw;
+    transform: translate3d(0, -50%, 0);
+  }
+  .hero-copy {
+    gap: 14px;
+    max-width: 58%;
+  }
+  .hero-title {
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+  }
+  .hero-actions .btn-glass {
+    padding: 0 20px;
+    font-size: 14px;
+  }
+  .hero .hero-actions .btn {
+    width: auto;
+  }
+  .mobile-menu {
+    padding-top: calc(84px + var(--safe-top));
+  }
+  .mobile-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 40px;
+  }
+  .mobile-link {
+    font-size: 1.7rem;
+  }
+  .mobile-quote {
+    margin-top: 22px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *,
-*::before,
-*::after {
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -3689,11 +4086,6 @@ button {
   display: none !important;
 }
 
-/* Buttons under the "almost done" message when the form falls back to email. */
-.form-done .hero-actions {
-  justify-content: center;
-}
-
 /* Real project screenshot in a preview (instead of an illustration): a browser
    window rising out of the coloured light, framed like the illustrations. */
 .g-shot {
@@ -3702,6 +4094,7 @@ button {
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-bottom: 0;
+  border-radius: 10px 10px 0 0; /* older browsers */
   border-radius: 1.6cqw 1.6cqw 0 0;
   background: #0b120f;
   box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.7);
@@ -3710,7 +4103,21 @@ button {
 }
 .g-project.is-large .g-shot {
   inset: 9% 18% 0;
+  border-radius: 12px 12px 0 0; /* older browsers */
   border-radius: 1.2cqw 1.2cqw 0 0;
+}
+/* Phones: the project page's picture keeps the taller shape of the cards, so it stays readable. */
+@media (max-width: 640px) {
+  .g-project.is-large {
+    aspect-ratio: 16 / 11;
+  }
+  .g-project.is-large .g-grid {
+    inset: 8% 10%;
+    font-size: 1.8cqw;
+  }
+  .g-project.is-large .g-shot {
+    inset: 8% 10% 0;
+  }
 }
 .g-shot img {
   display: block;
@@ -3719,7 +4126,85 @@ button {
   object-fit: cover;
   object-position: top center;
 }
-.project-card:hover .project-media .g-shot,
-.glass-frame:hover .g-shot {
-  transform: scale(1.03);
+@media (hover: hover) and (pointer: fine) {
+  .project-card:hover .project-media .g-shot,
+  .glass-frame:hover .g-shot {
+    transform: scale(1.03);
+  }
+}
+
+/* ═══════════════════════ Print ═══════════════════════ */
+/* Printing or "Save as PDF": plain dark text on white, everything visible. */
+@media print {
+  #pre-load,
+  .curtain,
+  .cursor-ball,
+  .cursor-dot,
+  .skip-link,
+  .site-header,
+  .mobile-menu,
+  .hero-bg,
+  .hero-mark,
+  .hero-scroll,
+  .about-mark,
+  .service-tile-media,
+  .service-card-media,
+  .service-hero-visual,
+  .project-media,
+  .ambient-orbs,
+  .cta-band,
+  .filters,
+  .form-card,
+  .footer-wordmark-wrap,
+  .btn::before,
+  .btn::after,
+  .btn-glass::before,
+  .glass::before {
+    display: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    background: none !important;
+    box-shadow: none !important;
+    color: #111 !important;
+    animation: none !important;
+    transition: none !important;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  [data-reveal] {
+    opacity: 1 !important;
+    translate: none !important;
+  }
+  .hero,
+  .page-hero,
+  .section,
+  .site-footer {
+    min-height: 0 !important;
+    margin-top: 0 !important;
+    padding: 14pt 0 !important;
+    border-radius: 0 !important;
+  }
+  .glass,
+  .card,
+  .step,
+  .tier,
+  .tech-group,
+  .mv-card,
+  .contact-card {
+    break-inside: avoid;
+    border: 1px solid #bbb !important;
+  }
+  .tier-grid {
+    grid-template-columns: repeat(3, 1fr);
+    max-width: none;
+    gap: 10pt;
+  }
+  /* Every service's packages, not just the open tab. */
+  [data-package-group][hidden] {
+    display: block !important;
+  }
 }

@@ -15,6 +15,8 @@
 
   var root = document.documentElement
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  // A real mouse or trackpad (not a phone or tablet).
+  var hasMouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches
   var wait = function (ms) {
     return new Promise(function (r) {
       setTimeout(r, ms)
@@ -81,11 +83,11 @@
   }
 
   // ───────────────────────── Smooth scroll ─────────────────────────
-  // Lenis smooths the mouse wheel; touch devices keep native scrolling and
-  // reduced-motion visitors get no smoothing at all.
+  // Lenis smooths the mouse wheel. Phones and tablets keep their own native
+  // scrolling, and reduced-motion visitors get no smoothing at all.
   var lenis = null
   function startSmoothScroll() {
-    if (reduced || typeof window.Lenis !== 'function') return
+    if (reduced || !hasMouse || typeof window.Lenis !== 'function') return
     lenis = new window.Lenis({ lerp: 0.1, smoothWheel: true, wheelMultiplier: 1 })
     var loop = function (time) {
       lenis.raf(time)
@@ -97,10 +99,23 @@
     if (lenis) lenis.scrollTo(0, { force: true, lock: true })
     else window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
   }
+  // Brings an element to just below the header.
+  function scrollToElement(el) {
+    if (lenis) lenis.scrollTo(el, { offset: -110, force: true })
+    else el.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' })
+  }
+  // While the menu is open only the menu itself may scroll. (iPhones ignore
+  // "overflow: hidden" on the page for finger drags, so those are stopped here.)
+  function stopDrag(e) {
+    var box = e.target.closest && e.target.closest('.mobile-menu')
+    if (!box || box.scrollHeight <= box.clientHeight) e.preventDefault()
+  }
   function lockScroll(locked) {
-    if (!lenis) return
-    if (locked) lenis.stop()
-    else lenis.start()
+    if (lenis) {
+      if (locked) lenis.stop()
+      else lenis.start()
+    } else if (locked) document.addEventListener('touchmove', stopDrag, { passive: false })
+    else document.removeEventListener('touchmove', stopDrag, { passive: false })
   }
 
   // ───────────────────────── Loading screen ─────────────────────────
@@ -177,6 +192,8 @@
   // ───────────────────────── Navigation ─────────────────────────
   var leaving = false
   var pendingHref = ''
+  var stuckTimer = 0
+  var lastSearch = location.search
 
   function go(url) {
     // Same page: back to the top, or (new query, e.g. another package preset) no transition.
@@ -187,7 +204,7 @@
         return
       }
       history.pushState(null, '', url.href)
-      window.dispatchEvent(new Event('kx:query'))
+      queryChanged()
       return
     }
     if (reduced || !curtain) {
@@ -199,7 +216,15 @@
     leaving = true
     cover(LABELS[pageKey(url.pathname)] || '').then(function () {
       location.href = pendingHref
+      // Still here after a while (loading was stopped, or the connection dropped)? Show the page again.
+      stuckTimer = setTimeout(uncover, 12000)
     })
+  }
+  function uncover() {
+    clearTimeout(stuckTimer)
+    leaving = false
+    closeMenu()
+    reveal()
   }
 
   document.addEventListener('click', function (e) {
@@ -215,17 +240,19 @@
     go(url)
   })
 
-  window.addEventListener('popstate', function () {
+  // Tells the package tabs and the form that "?service=…" is different now. (Jumping to a
+  // place on the same page, like the skip link does, changes nothing.)
+  function queryChanged() {
+    if (location.search === lastSearch) return
+    lastSearch = location.search
     window.dispatchEvent(new Event('kx:query'))
-  })
+  }
+  window.addEventListener('popstate', queryChanged)
 
   // Back/forward can restore this page from the browser cache with the curtain
   // still down: lift it again.
   window.addEventListener('pageshow', function (e) {
-    if (!e.persisted) return
-    leaving = false
-    closeMenu()
-    reveal()
+    if (e.persisted) uncover()
   })
 
   // ───────────────────────── Scroll reveals ─────────────────────────
@@ -261,6 +288,8 @@
   var menuButton = header && header.querySelector('.menu-button')
   var menuOpen = false
   var tucked = false
+  // Everything behind the open menu: not focusable or clickable meanwhile.
+  var behindMenu = [document.getElementById('main'), document.querySelector('.site-footer'), document.querySelector('.skip-link')]
 
   function syncHeader() {
     if (header) header.classList.toggle('is-hidden', tucked && !menuOpen)
@@ -273,11 +302,21 @@
     menuButton.firstElementChild.textContent = open ? 'Close' : 'Menu'
     menu.classList.toggle('is-open', open)
     // The closed menu stays in the page (so it can animate) but can't be focused or clicked.
-    if (open) menu.removeAttribute('inert')
-    else menu.setAttribute('inert', '')
+    var focusInMenu = menu.contains(document.activeElement)
+    if (open) menu.scrollTop = 0
+    setInert(menu, !open)
+    behindMenu.forEach(function (el) {
+      setInert(el, open)
+    })
+    if (!open && focusInMenu) menuButton.focus({ preventScroll: true })
     root.classList.toggle('menu-open', open)
     lockScroll(open)
     syncHeader()
+  }
+  function setInert(el, on) {
+    if (!el) return
+    if (on) el.setAttribute('inert', '')
+    else el.removeAttribute('inert')
   }
   function closeMenu() {
     setMenu(false)
@@ -299,12 +338,16 @@
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
   }
-  if (menuButton) {
+  if (menuButton && menu) {
+    setInert(menu, true)
     menuButton.addEventListener('click', function () {
       setMenu(!menuOpen)
     })
     window.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') closeMenu()
+      if (e.key === 'Escape' && menuOpen) {
+        closeMenu()
+        menuButton.focus({ preventScroll: true })
+      }
     })
     var desktop = window.matchMedia('(min-width: 1024px)')
     var onDesktop = function () {
@@ -318,7 +361,7 @@
   // grows over links and buttons, and shows the KEYNEX mark over [data-cursor]
   // areas (project and service previews).
   function startCursor() {
-    if (reduced || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
+    if (reduced || !hasMouse) return
     var INTERACTIVE = 'a, button, summary, select, label, [role="button"], .chip'
     var TEXT = 'input, textarea, [contenteditable="true"]'
     var LIGHT = '.on-light'
@@ -394,15 +437,13 @@
       },
       { passive: true },
     )
-    window.addEventListener(
-      'pointerup',
-      function () {
-        root.classList.remove('cursor-down')
-      },
-      { passive: true },
-    )
+    var release = function () {
+      root.classList.remove('cursor-down')
+    }
+    window.addEventListener('pointerup', release, { passive: true })
+    window.addEventListener('pointercancel', release, { passive: true }) // e.g. dragging a picture
     root.addEventListener('pointerleave', function () {
-      root.classList.remove('cursor-visible')
+      root.classList.remove('cursor-visible', 'cursor-down')
     })
   }
 
@@ -435,7 +476,7 @@
         card.hidden = !show
         if (show) shown++
       })
-      if (count) count.textContent = shown + ' projects shown'
+      if (count) count.textContent = shown + (shown === 1 ? ' project shown' : ' projects shown')
       replay(grid, 'fade-swap')
     })
   }
@@ -497,11 +538,37 @@
     )
   }
 
+  // Copies text. Works on https pages, and falls back to the older method elsewhere.
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).catch(function () {
+        return copyOldWay(text)
+      })
+    }
+    return copyOldWay(text)
+  }
+  function copyOldWay(text) {
+    var box = document.createElement('textarea')
+    box.value = text
+    box.setAttribute('readonly', '')
+    box.style.cssText = 'position:fixed;top:0;left:0;opacity:0'
+    document.body.appendChild(box)
+    box.select()
+    var ok = false
+    try {
+      ok = document.execCommand('copy')
+    } catch (e) {}
+    box.remove()
+    return ok ? Promise.resolve() : Promise.reject(new Error('copy failed'))
+  }
+
   function startContactForm() {
     var form = document.getElementById('contact-form')
     var dataEl = document.getElementById('kx-form-data')
     if (!form || !dataEl) return
     var data = JSON.parse(dataEl.textContent)
+    form.noValidate = true // our own messages replace the browser's bubbles
+    var card = form.closest('.form-card')
     var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
     var PHONE = /^[+()\d\s.-]{6,24}$/
     var FIELDS = ['name', 'email', 'phone', 'service', 'message']
@@ -571,7 +638,8 @@
       var e = {}
       if ($('name').value.trim().length < 2) e.name = 'Please enter your full name.'
       if (!EMAIL.test($('email').value.trim())) e.email = 'Please enter a valid email address.'
-      if (!PHONE.test($('phone').value.trim())) e.phone = 'Please enter a valid phone number.'
+      var phone = $('phone').value.trim()
+      if (!PHONE.test(phone) || phone.replace(/\D/g, '').length < 7) e.phone = 'Please enter a valid phone number.'
       if (!$('service').value) e.service = 'Please choose the service you need.'
       if ($('message').value.trim().length < 20) e.message = 'Please tell us a little more (at least 20 characters).'
       return e
@@ -627,48 +695,97 @@
       }
     }
 
-    function emailText(entry) {
+    // The request as plain text. `message` replaces the description when it has to be left out.
+    function requestText(entry, message) {
       var lines = ['Name: ' + entry.name]
       if (entry.company) lines.push('Company: ' + entry.company)
       lines.push('Email: ' + entry.email, 'Phone: ' + entry.phone, 'Service: ' + entry.serviceName)
       if (entry.packageName) lines.push('Package: ' + entry.packageName)
-      lines.push('', entry.message)
+      lines.push('', message || entry.message)
       return lines.join('\n')
     }
 
-    // No form endpoint set: open the visitor's email app with the request filled in.
-    function openEmailApp(entry) {
-      var subject = 'Quotation request: ' + entry.serviceName + (entry.packageName ? ' (' + entry.packageName + ')' : '')
-      window.location.href =
-        'mailto:' + form.getAttribute('data-email') + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(emailText(entry))
+    // Links can only be so long: Windows silently ignores email links over about 2,000
+    // characters, and a Sinhala or Tamil letter takes up nine. When the whole request
+    // doesn't fit, the link carries the details and the description is copied instead.
+    var PASTE_HERE = '[Please paste your project description here. It has been copied for you.]'
+    function fit(entry, limit, build) {
+      var full = build(requestText(entry))
+      return full.length <= limit ? { href: full, short: false } : { href: build(requestText(entry, PASTE_HERE)), short: true }
+    }
+    function sendLinks(entry) {
+      var to = form.getAttribute('data-email')
+      var subject = encodeURIComponent('Quotation request: ' + entry.serviceName + (entry.packageName ? ' (' + entry.packageName + ')' : ''))
+      return {
+        email: fit(entry, hasMouse ? 1900 : 30000, function (text) {
+          return 'mailto:' + to + '?subject=' + subject + '&body=' + encodeURIComponent(text.replace(/\n/g, '\r\n'))
+        }),
+        gmail: fit(entry, 6000, function (text) {
+          return 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(to) + '&su=' + subject + '&body=' + encodeURIComponent(text)
+        }),
+        whatsapp: fit(entry, 6000, function (text) {
+          return 'https://wa.me/' + form.getAttribute('data-whatsapp') + '?text=' + encodeURIComponent('Hello KEYNEX, I would like a quotation.\n\n' + text)
+        }),
+      }
     }
 
-    function showDone(mode, entry) {
+    function showDone(mode, entry, links) {
       var tier = currentTier()
       var first = escapeHtml(entry.name.split(' ')[0])
-      var topic = tier ? 'the <strong>' + escapeHtml(tier.name) + '</strong> package' : 'your custom build'
       var done = document.createElement('div')
       done.className = 'form-done'
       done.tabIndex = -1
       done.setAttribute('role', 'status')
       var html = '<span class="form-done-icon">' + svgIcon(ICON.check, 28) + '</span>'
       if (mode === 'email') {
-        var wa = 'https://wa.me/' + form.getAttribute('data-whatsapp') + '?text=' + encodeURIComponent('Hello KEYNEX, I would like a quotation.\n\n' + emailText(entry))
         html +=
           '<h2 class="h3">Almost done, ' + first + '!</h2>' +
-          '<p>Your email app should now be open with your request to discuss ' + topic + ', addressed to <strong>' +
-          escapeHtml(form.getAttribute('data-email')) + '</strong>. Press send there and we’ll get back to you at <strong>' + escapeHtml(entry.email) +
-          '</strong>.</p><p>Email app didn’t open? Send the same details on WhatsApp instead.</p>' +
-          '<div class="hero-actions">' + buttonHtml(wa, 'Send on WhatsApp', 'primary', true) + buttonHtml('portfolio.html', 'Browse our portfolio', 'secondary') + '</div>'
+          '<p>Your email app should now be open with your request, addressed to <strong>' + escapeHtml(form.getAttribute('data-email')) +
+          '</strong>. Press send there to finish.</p>' +
+          (links.email.short ? '<p>Your description is long, so we copied it for you. <strong>Paste it into the email</strong> before you send it.</p>' : '') +
+          '<p>Nothing opened? Send the same request another way:</p>' +
+          '<div class="hero-actions">' + buttonHtml(links.whatsapp.href, 'Send on WhatsApp', 'primary', true) +
+          // Computers often have no email app set up, so offer Gmail in the browser too.
+          (hasMouse ? buttonHtml(links.gmail.href, 'Open in Gmail', 'secondary', true) : '') + '</div>' +
+          '<div class="form-done-links"><button type="button" data-copy>Copy my request</button><button type="button" data-edit>Edit my request</button></div>'
       } else {
         html +=
           '<h2 class="h3">Thank you, ' + first + '!</h2>' +
           '<p>Your quotation request has been received. Our team will get in touch with you shortly at <strong>' + escapeHtml(entry.email) +
-          '</strong> to discuss ' + topic + '.</p>' + buttonHtml('portfolio.html', 'Browse our portfolio', 'secondary')
+          '</strong> to discuss ' + (tier ? 'the <strong>' + escapeHtml(tier.name) + '</strong> package' : 'your project') + '.</p>' +
+          buttonHtml('portfolio.html', 'Browse our portfolio', 'secondary')
       }
       done.innerHTML = html
-      form.replaceWith(done)
-      done.focus()
+      // The form is only hidden, so nothing typed is ever lost.
+      form.hidden = true
+      card.classList.add('is-done')
+      form.parentNode.insertBefore(done, form)
+      done.focus({ preventScroll: true })
+      scrollToElement(card)
+
+      done.addEventListener('click', function (e) {
+        var btn = e.target.closest('button')
+        if (!btn) return
+        if (btn.hasAttribute('data-edit')) {
+          done.remove()
+          form.hidden = false
+          card.classList.remove('is-done')
+          $('message').focus({ preventScroll: true })
+          scrollToElement(card)
+          return
+        }
+        copyText(requestText(entry)).then(
+          function () {
+            btn.textContent = 'Copied'
+          },
+          function () {
+            btn.textContent = 'Copying is blocked here'
+          },
+        )
+        setTimeout(function () {
+          btn.textContent = 'Copy my request'
+        }, 2500)
+      })
     }
 
     form.addEventListener('input', function () {
@@ -696,22 +813,25 @@
       var entry = collect()
       errorBox.textContent = ''
 
-      // Honeypot filled in: pretend success so bots learn nothing.
-      if ($('website').value.trim()) return showDone('sent', entry)
-
       var endpoint = (form.getAttribute('data-endpoint') || '').trim()
+      // No endpoint set (the site is hosted on GitHub, which can't send email): open the
+      // visitor's email app with the request filled in.
       if (!endpoint) {
-        openEmailApp(entry)
-        return showDone('email', entry)
+        var links = sendLinks(entry)
+        if (links.email.short || links.whatsapp.short || links.gmail.short) copyText(entry.message).catch(function () {})
+        window.location.href = links.email.href
+        return showDone('email', entry, links)
       }
 
-      // Hidden inputs added to the form (e.g. a form service's access key) are sent too.
-      // _subject, _replyto and _template are understood by FormSubmit (and _subject/_replyto by
-      // Formspree): a clear subject line, "Reply" goes straight to the customer, and a tidy table layout.
+      // Honeypot filled in: pretend success so bots learn nothing. (Only checked when a server
+      // receives the form, so an over-eager autofill can never swallow an emailed request.)
+      if ($('website').value.trim()) return showDone('sent', entry)
+
+      // An endpoint is set: send the request in the background as JSON. Hidden inputs added to
+      // the form (e.g. an access key) are sent too.
       var body = {
         _subject: 'Quotation request from ' + entry.name + (entry.serviceName ? ': ' + entry.serviceName : ''),
         _replyto: entry.email,
-        _template: 'table',
       }
       form.querySelectorAll('input[type="hidden"][name]').forEach(function (input) {
         body[input.name] = input.value
@@ -733,7 +853,6 @@
               return {}
             })
             .then(function (json) {
-              // FormSubmit answers { success: "true" | "false" } as text; Formspree { ok }.
               if (!res.ok || json.ok === false || String(json.success) === 'false') {
                 var msg = json.error || (json.errors && json.errors[0] && json.errors[0].message) || json.message
                 throw new Error(msg || 'Something went wrong. Please try again.')
@@ -766,21 +885,21 @@
   startContactForm()
   KX.onReady(startReveals)
 
-  // Hold the curtain briefly (until fonts are in and the first-visit loading
-  // screen has played), then lift it.
+  // Lift the curtain once the fonts are in (or after 0.9s) and the first-visit
+  // loading screen has played. Both waits run side by side. Later pages have no
+  // loading screen, so they hold a short beat for the page name to be read.
   if (reduced) {
     finishPreload()
     setReady()
   } else {
+    var hasLoader = !!document.getElementById('pre-load') && !root.classList.contains('no-preload')
     var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()
-    Promise.race([fonts, wait(900)])
-      .then(function () {
-        return wait(250)
-      })
-      .then(finishPreload)
-      .then(function () {
-        setReady()
-        return reveal()
-      })
+    var settled = Promise.race([fonts, wait(900)]).then(function () {
+      return hasLoader ? undefined : wait(250)
+    })
+    Promise.all([settled, finishPreload()]).then(function () {
+      setReady()
+      return reveal()
+    })
   }
 })()

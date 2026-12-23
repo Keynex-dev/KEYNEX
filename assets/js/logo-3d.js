@@ -1,8 +1,8 @@
 /* KEYNEX — 3D logo in the home page hero (plain JavaScript, no build step).
  *
- * three.js is loaded from a CDN at a pinned version. If WebGL is missing, the
- * device is low-powered, or the library can't be loaded (for example when
- * offline), the flat logo stays in place and gently floats instead.
+ * three.js comes from assets/vendor/three-logo.min.js (only the parts used
+ * here). If WebGL is missing, the device is low-powered, or anything fails to
+ * load, the flat logo stays in place and gently floats instead.
  *
  * Motion, kept deliberately simple:
  *   1. entrance: rises, scales up and turns into place, fading in
@@ -12,7 +12,7 @@
 ;(function () {
   'use strict'
 
-  const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js'
+  const THREE_URL = new URL('../vendor/three-logo.min.js?v=170', document.currentScript.src).href
 
   const stage = document.getElementById('hero-mark')
   if (!stage) return
@@ -129,11 +129,27 @@
     const camera = new T.PerspectiveCamera(30, 1, 0.1, 1000)
     camera.position.set(0, 0, CAMERA_Z)
 
-    const pmrem = new T.PMREMGenerator(renderer)
-    const room = roomEnvironment(T)
-    scene.environment = pmrem.fromScene(room, 0.04).texture
-    room.dispose()
-    pmrem.dispose()
+    const lightRoom = () => {
+      const pmrem = new T.PMREMGenerator(renderer)
+      const room = roomEnvironment(T)
+      if (scene.environment) scene.environment.dispose()
+      scene.environment = pmrem.fromScene(room, 0.04).texture
+      room.dispose()
+      pmrem.dispose()
+    }
+    lightRoom()
+
+    // Phones can take the graphics memory away while the page is in the
+    // background: show the flat logo meanwhile, and rebuild when it is back.
+    canvas.addEventListener('webglcontextlost', () => {
+      wrap.style.visibility = 'hidden'
+      if (flat) flat.classList.remove('is-hidden')
+    })
+    canvas.addEventListener('webglcontextrestored', () => {
+      lightRoom()
+      wrap.style.visibility = ''
+      if (flat) flat.classList.add('is-hidden')
+    })
 
     scene.add(new T.AmbientLight(0xffffff, 0.35))
     const sun = new T.DirectionalLight(0xffffff, 1.3)
@@ -233,9 +249,25 @@
     if (flat) flat.classList.add('is-hidden')
   }
 
+  function loadThree() {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script')
+      s.src = THREE_URL
+      s.onload = () => (window.KXThree ? resolve(window.KXThree) : reject(new Error('three.js did not load')))
+      s.onerror = () => reject(new Error('three.js did not load'))
+      document.head.appendChild(s)
+    })
+  }
+
   if (!hasWebGL() || isLowPower()) {
     floatFlat()
     return
   }
-  import(THREE_URL).then(start).catch(floatFlat)
+  // On the first visit the loading screen waits for the page to finish loading, so
+  // the 3D library must not hold that up: fetch it once everything else is in.
+  const pageLoaded = new Promise((resolve) => {
+    if (document.readyState === 'complete' || document.documentElement.classList.contains('no-preload')) resolve()
+    else window.addEventListener('load', resolve, { once: true })
+  })
+  pageLoaded.then(loadThree).then(start).catch(floatFlat)
 })()

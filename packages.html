@@ -7,6 +7,7 @@
     <meta name="description" content="Website and software packages from KEYNEX, tailored to your business. Request a quote for your project.">
     <meta name="theme-color" content="#050505">
     <meta name="color-scheme" content="dark">
+    <meta name="format-detection" content="telephone=no, date=no, email=no, address=no">
     <link rel="canonical" href="https://keynex.lk/packages.html">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -27,7 +28,11 @@
         "@type": "Organization",
         "name": "KEYNEX",
         "url": "https://keynex.lk/",
-        "logo": "https://keynex.lk/apple-touch-icon.png",
+        "logo": "https://keynex.lk/icon-512.png",
+        "image": "https://keynex.lk/og-image.png",
+        "email": "dev.keynex@gmail.com",
+        "telephone": "+94788187184",
+        "address": { "@type": "PostalAddress", "addressCountry": "LK" },
         "description": "Website and software development company: websites, custom web applications, dashboards & admin portals and website maintenance.",
         "knowsAbout": ["Website development", "Custom web applications", "Dashboards and admin portals", "Website maintenance"]
       }
@@ -81,8 +86,6 @@
         border-top: 1px solid rgba(143, 209, 165, 0.9);
         background: linear-gradient(0deg, rgba(23, 75, 43, 0.22) 0%, rgba(143, 209, 165, 0.16) 100%);
         box-shadow: rgba(0, 0, 0, 0.35) 0 10px 10px 0;
-        -webkit-backdrop-filter: blur(5px);
-        backdrop-filter: blur(5px);
         animation: kx-ripple 2s infinite ease-in-out;
       }
       #pre-load .box:nth-child(2) { z-index: 9; width: 25%; aspect-ratio: 1; }
@@ -103,12 +106,19 @@
       }
     </style>
     <noscript>
-      <style>#pre-load { display: none; }</style>
+      <style>
+        /* Without JavaScript: no loading screen, and the menu is listed at the top on phones. */
+        #pre-load, .menu-button { display: none !important; }
+        @media (max-width: 1023px) {
+          .mobile-menu { position: static !important; visibility: visible !important; clip-path: none !important; }
+          .mobile-item { opacity: 1 !important; transform: none !important; }
+        }
+      </style>
     </noscript>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap">
-    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/style.css?v=20261223">
   </head>
   <body>
     <div id="pre-load" aria-hidden="true">
@@ -163,13 +173,13 @@
         <button type="button" class="menu-button" aria-expanded="false" aria-controls="mobile-menu"><span>Menu</span><span class="menu-lines" aria-hidden="true"></span></button>
       </div>
     </header>
-    <div id="mobile-menu" class="mobile-menu" data-lenis-prevent inert>
+    <div id="mobile-menu" class="mobile-menu" data-lenis-prevent>
       <nav aria-label="Mobile">
         <ol class="mobile-list">
           <li class="mobile-item" style="--i: 0"><a href="index.html" class="mobile-link"><span class="mobile-index">01</span>Home</a></li>
           <li class="mobile-item" style="--i: 1"><a href="services.html" class="mobile-link"><span class="mobile-index">02</span>Services</a></li>
           <li class="mobile-item" style="--i: 2"><a href="portfolio.html" class="mobile-link"><span class="mobile-index">03</span>Portfolio</a></li>
-          <li class="mobile-item" style="--i: 3"><a href="packages.html" class="mobile-link is-active"><span class="mobile-index">04</span>Packages</a></li>
+          <li class="mobile-item" style="--i: 3"><a href="packages.html" class="mobile-link is-active" aria-current="page"><span class="mobile-index">04</span>Packages</a></li>
           <li class="mobile-item" style="--i: 4"><a href="about.html" class="mobile-link"><span class="mobile-index">05</span>About Us</a></li>
           <li class="mobile-item" style="--i: 5"><a href="contact.html" class="mobile-link"><span class="mobile-index">06</span>Contact Us</a></li>
         </ol>
@@ -206,16 +216,16 @@
                 <h3 class="tier-name">Starter Website</h3>
                 <p class="tier-summary">Ideal for startups, personal brands and small businesses.</p>
                 <p class="tier-price"><span class="tier-currency">LKR</span><b>89,000</b></p>
-                <a href="contact.html?service=website-development&amp;package=starter-website" class="btn btn-secondary btn-sm tier-cta"><span class="btn-glass"><span class="btn-text">Get Started</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon btn-arrow" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+                <a href="contact.html?service=website-development&amp;package=starter-website" class="btn btn-secondary btn-sm tier-cta"><span class="btn-glass"><span class="btn-text">Get Started<span class="sr-only"> with Starter Website</span></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon btn-arrow" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
                 <ul class="tier-features" aria-label="Starter Website includes">
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Up to 5 website pages</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Modern responsive design</li>
-                  <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Mobile and tablet optimization</li>
+                  <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Mobile and tablet optimisation</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Contact form integration</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Social media integration</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Basic on-page SEO</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Google Maps integration</li>
-                  <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Basic speed optimization</li>
+                  <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Basic speed optimisation</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>CMS integration</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>1 month post-launch support</li>
                 </ul>
@@ -225,7 +235,7 @@
                 <h3 class="tier-name">Business Website</h3>
                 <p class="tier-summary">Perfect for growing businesses that need a professional online presence.</p>
                 <p class="tier-price"><span class="tier-currency">LKR</span><b>179,000</b></p>
-                <a href="contact.html?service=website-development&amp;package=business-website" class="btn btn-primary btn-sm tier-cta"><span class="btn-glass"><span class="btn-text">Get Started</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon btn-arrow" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+                <a href="contact.html?service=website-development&amp;package=business-website" class="btn btn-primary btn-sm tier-cta"><span class="btn-glass"><span class="btn-text">Get Started<span class="sr-only"> with Business Website</span></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon btn-arrow" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
                 <ul class="tier-features" aria-label="Business Website includes">
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Up to 10 website pages</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Custom UI/UX design</li>
@@ -236,7 +246,7 @@
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Advanced on-page SEO</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Google Analytics integration</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>WhatsApp integration</li>
-                  <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Speed and performance optimization</li>
+                  <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Speed and performance optimisation</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Security configuration</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>2 months post-launch support</li>
                 </ul>
@@ -245,18 +255,18 @@
                 <h3 class="tier-name">Premium Website</h3>
                 <p class="tier-summary">For established businesses requiring a premium digital experience.</p>
                 <p class="tier-price"><span class="tier-currency">LKR</span><b>299,000+</b></p>
-                <a href="contact.html?service=website-development&amp;package=premium-website" class="btn btn-secondary btn-sm tier-cta"><span class="btn-glass"><span class="btn-text">Get Started</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon btn-arrow" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+                <a href="contact.html?service=website-development&amp;package=premium-website" class="btn btn-secondary btn-sm tier-cta"><span class="btn-glass"><span class="btn-text">Get Started<span class="sr-only"> with Premium Website</span></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon btn-arrow" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
                 <ul class="tier-features" aria-label="Premium Website includes">
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>15+ custom website pages</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Premium UI/UX design</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Advanced animations and interactions</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Custom CMS functionality</li>
-                  <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Advanced SEO optimization</li>
+                  <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Advanced SEO optimisation</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Lead generation features</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Third-party integrations</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Advanced contact forms</li>
-                  <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Conversion optimization</li>
-                  <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Performance optimization</li>
+                  <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Conversion optimisation</li>
+                  <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Performance optimisation</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Enhanced security configuration</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>3 months post-launch support</li>
                 </ul>
@@ -269,7 +279,7 @@
                 <h3 class="tier-name">Basic Application</h3>
                 <p class="tier-summary">For simple business applications and workflow management.</p>
                 <p class="tier-price"><span class="tier-currency">LKR</span><b>249,000+</b></p>
-                <a href="contact.html?service=custom-web-applications&amp;package=basic-application" class="btn btn-secondary btn-sm tier-cta"><span class="btn-glass"><span class="btn-text">Get Started</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon btn-arrow" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+                <a href="contact.html?service=custom-web-applications&amp;package=basic-application" class="btn btn-secondary btn-sm tier-cta"><span class="btn-glass"><span class="btn-text">Get Started<span class="sr-only"> with Basic Application</span></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon btn-arrow" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
                 <ul class="tier-features" aria-label="Basic Application includes">
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Custom web application</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Modern responsive interface</li>
@@ -288,7 +298,7 @@
                 <h3 class="tier-name">Business Application</h3>
                 <p class="tier-summary">For businesses looking to automate operations and improve productivity.</p>
                 <p class="tier-price"><span class="tier-currency">LKR</span><b>449,000+</b></p>
-                <a href="contact.html?service=custom-web-applications&amp;package=business-application" class="btn btn-primary btn-sm tier-cta"><span class="btn-glass"><span class="btn-text">Get Started</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon btn-arrow" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+                <a href="contact.html?service=custom-web-applications&amp;package=business-application" class="btn btn-primary btn-sm tier-cta"><span class="btn-glass"><span class="btn-text">Get Started<span class="sr-only"> with Business Application</span></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon btn-arrow" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
                 <ul class="tier-features" aria-label="Business Application includes">
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Custom application development</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Advanced UI/UX design</li>
@@ -308,9 +318,9 @@
                 <h3 class="tier-name">Enterprise Application</h3>
                 <p class="tier-summary">For complex business operations and scalable digital platforms.</p>
                 <p class="tier-price"><span class="tier-currency">LKR</span><b>899,000+</b></p>
-                <a href="contact.html?service=custom-web-applications&amp;package=enterprise-application" class="btn btn-secondary btn-sm tier-cta"><span class="btn-glass"><span class="btn-text">Get Started</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon btn-arrow" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+                <a href="contact.html?service=custom-web-applications&amp;package=enterprise-application" class="btn btn-secondary btn-sm tier-cta"><span class="btn-glass"><span class="btn-text">Get Started<span class="sr-only"> with Enterprise Application</span></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon btn-arrow" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
                 <ul class="tier-features" aria-label="Enterprise Application includes">
-                  <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Fully customized web application</li>
+                  <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Fully customised web application</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Advanced UI/UX design</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Multi-user management</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Advanced permission management</li>
@@ -330,9 +340,9 @@
             <div class="tier-grid">
               <article class="tier glass">
                 <h3 class="tier-name">Essential Dashboard</h3>
-                <p class="tier-summary">For small businesses that need centralized data management.</p>
+                <p class="tier-summary">For small businesses that need centralised data management.</p>
                 <p class="tier-price"><span class="tier-currency">LKR</span><b>149,000+</b></p>
-                <a href="contact.html?service=dashboards-admin-portals&amp;package=essential-dashboard" class="btn btn-secondary btn-sm tier-cta"><span class="btn-glass"><span class="btn-text">Get Started</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon btn-arrow" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+                <a href="contact.html?service=dashboards-admin-portals&amp;package=essential-dashboard" class="btn btn-secondary btn-sm tier-cta"><span class="btn-glass"><span class="btn-text">Get Started<span class="sr-only"> with Essential Dashboard</span></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon btn-arrow" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
                 <ul class="tier-features" aria-label="Essential Dashboard includes">
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Custom dashboard design</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Secure admin login</li>
@@ -351,7 +361,7 @@
                 <h3 class="tier-name">Business Dashboard</h3>
                 <p class="tier-summary">For businesses managing customers, orders and daily operations.</p>
                 <p class="tier-price"><span class="tier-currency">LKR</span><b>299,000+</b></p>
-                <a href="contact.html?service=dashboards-admin-portals&amp;package=business-dashboard" class="btn btn-primary btn-sm tier-cta"><span class="btn-glass"><span class="btn-text">Get Started</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon btn-arrow" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+                <a href="contact.html?service=dashboards-admin-portals&amp;package=business-dashboard" class="btn btn-primary btn-sm tier-cta"><span class="btn-glass"><span class="btn-text">Get Started<span class="sr-only"> with Business Dashboard</span></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon btn-arrow" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
                 <ul class="tier-features" aria-label="Business Dashboard includes">
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Custom admin portal</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Secure authentication</li>
@@ -371,13 +381,13 @@
                 <h3 class="tier-name">Advanced Dashboard</h3>
                 <p class="tier-summary">For businesses requiring advanced reporting and operational control.</p>
                 <p class="tier-price"><span class="tier-currency">LKR</span><b>599,000+</b></p>
-                <a href="contact.html?service=dashboards-admin-portals&amp;package=advanced-dashboard" class="btn btn-secondary btn-sm tier-cta"><span class="btn-glass"><span class="btn-text">Get Started</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon btn-arrow" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+                <a href="contact.html?service=dashboards-admin-portals&amp;package=advanced-dashboard" class="btn btn-secondary btn-sm tier-cta"><span class="btn-glass"><span class="btn-text">Get Started<span class="sr-only"> with Advanced Dashboard</span></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon btn-arrow" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
                 <ul class="tier-features" aria-label="Advanced Dashboard includes">
-                  <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Fully customized admin portal</li>
+                  <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Fully customised admin portal</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Advanced user permissions</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Custom dashboard sections</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Real-time data updates</li>
-                  <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Advanced data visualization</li>
+                  <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Advanced data visualisation</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Complete customer management</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Order and inventory management</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Advanced reporting and analytics</li>
@@ -396,7 +406,7 @@
                 <h3 class="tier-name">Basic Care</h3>
                 <p class="tier-summary">Essential maintenance for small business websites.</p>
                 <p class="tier-price"><span class="tier-currency">LKR</span><b>5,000</b><span class="tier-per">/ month</span></p>
-                <a href="contact.html?service=maintenance-support&amp;package=basic-care" class="btn btn-secondary btn-sm tier-cta"><span class="btn-glass"><span class="btn-text">Get Started</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon btn-arrow" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+                <a href="contact.html?service=maintenance-support&amp;package=basic-care" class="btn btn-secondary btn-sm tier-cta"><span class="btn-glass"><span class="btn-text">Get Started<span class="sr-only"> with Basic Care</span></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon btn-arrow" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
                 <ul class="tier-features" aria-label="Basic Care includes">
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Software and CMS updates</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Plugin and theme updates</li>
@@ -412,7 +422,7 @@
                 <h3 class="tier-name">Business Care</h3>
                 <p class="tier-summary">For businesses that need consistent maintenance and support.</p>
                 <p class="tier-price"><span class="tier-currency">LKR</span><b>15,000</b><span class="tier-per">/ month</span></p>
-                <a href="contact.html?service=maintenance-support&amp;package=business-care" class="btn btn-primary btn-sm tier-cta"><span class="btn-glass"><span class="btn-text">Get Started</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon btn-arrow" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+                <a href="contact.html?service=maintenance-support&amp;package=business-care" class="btn btn-primary btn-sm tier-cta"><span class="btn-glass"><span class="btn-text">Get Started<span class="sr-only"> with Business Care</span></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon btn-arrow" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
                 <ul class="tier-features" aria-label="Business Care includes">
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Everything in Basic Care</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Weekly website backups</li>
@@ -429,13 +439,13 @@
                 <h3 class="tier-name">Premium Care</h3>
                 <p class="tier-summary">Comprehensive maintenance for business-critical websites.</p>
                 <p class="tier-price"><span class="tier-currency">LKR</span><b>29,000</b><span class="tier-per">/ month</span></p>
-                <a href="contact.html?service=maintenance-support&amp;package=premium-care" class="btn btn-secondary btn-sm tier-cta"><span class="btn-glass"><span class="btn-text">Get Started</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon btn-arrow" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+                <a href="contact.html?service=maintenance-support&amp;package=premium-care" class="btn btn-secondary btn-sm tier-cta"><span class="btn-glass"><span class="btn-text">Get Started<span class="sr-only"> with Premium Care</span></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon btn-arrow" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
                 <ul class="tier-features" aria-label="Premium Care includes">
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Everything in Business Care</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Daily website backups</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Advanced security monitoring</li>
-                  <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Website performance optimization</li>
-                  <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Database optimization</li>
+                  <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Website performance optimisation</li>
+                  <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Database optimisation</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Malware scanning</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Content updates (5 hours/month)</li>
                   <li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Priority technical support</li>
@@ -477,7 +487,7 @@
                   <td>LKR 30,000</td>
                 </tr>
                 <tr>
-                  <th scope="row">Advanced SEO optimization</th>
+                  <th scope="row">Advanced SEO optimisation</th>
                   <td>LKR 45,000</td>
                 </tr>
                 <tr>
@@ -503,7 +513,7 @@
                   <td>LKR 30,000</td>
                 </tr>
                 <tr>
-                  <th scope="row">Website speed optimization</th>
+                  <th scope="row">Website speed optimisation</th>
                   <td>LKR 30,000</td>
                 </tr>
                 <tr>
@@ -606,14 +616,6 @@
               <li><a href="https://wa.me/94788187184?text=Hello%20KEYNEX%2C%20I%20would%20like%20to%20discuss%20a%20project." class="round-link" aria-label="Chat on WhatsApp" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="m3 21 1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg><span class="round-link-tip" aria-hidden="true">Chat on WhatsApp</span></a></li>
               <li><a href="mailto:dev.keynex@gmail.com" class="round-link" aria-label="Email dev.keynex@gmail.com"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="round-link-tip" aria-hidden="true">Email dev.keynex@gmail.com</span></a></li>
               <li><a href="tel:+94788187184" class="round-link" aria-label="Call +94 78 818 7184"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span class="round-link-tip" aria-hidden="true">Call +94 78 818 7184</span></a></li>
-              <li><a href="https://www.google.com/maps/search/?api=1&amp;query=Sri%20Lanka" class="round-link" aria-label="Location: Sri Lanka" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span class="round-link-tip" aria-hidden="true">Location: Sri Lanka</span></a></li>
-            </ul>
-            <span class="footer-divider" aria-hidden="true"></span>
-            <ul class="round-links" aria-label="Social media">
-              <li><a href="https://www.linkedin.com/" class="round-link" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg><span class="round-link-tip" aria-hidden="true">LinkedIn</span></a></li>
-              <li><a href="https://www.instagram.com/" class="round-link" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37zM17.5 6.5h.01"/></svg><span class="round-link-tip" aria-hidden="true">Instagram</span></a></li>
-              <li><a href="https://github.com/" class="round-link" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span class="round-link-tip" aria-hidden="true">GitHub</span></a></li>
-              <li><a href="https://x.com/" class="round-link" aria-label="X" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="icon" aria-hidden="true" focusable="false"><path d="M4 4l11.73 16H20L8.27 4z"/><path d="m4 20 6.77-6.77M13.23 10.77 20 4"/></svg><span class="round-link-tip" aria-hidden="true">X</span></a></li>
             </ul>
           </div>
         </div>
@@ -624,7 +626,7 @@
         </div>
       </div>
     </footer>
-    <script src="assets/vendor/lenis.min.js" defer></script>
-    <script src="assets/js/main.js" defer></script>
+    <script src="assets/vendor/lenis.min.js?v=1.1.13" defer></script>
+    <script src="assets/js/main.js?v=20261223" defer></script>
   </body>
 </html>
