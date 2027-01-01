@@ -1,8 +1,8 @@
 {
-  "version": "2.7.1",
-  "file": "ex9-2.7.1.asar",
-  "size": 11450055,
-  "sha256": "7e771b402c3a264f7cfd5395caaaba1fc26c714cdd4ad50a9b892525504c5ca4",
-  "notes": "Right-click menus now close properly, and Vidrift shows the film's name.",
-  "signature": "XuHHDk5lVU04RJf5fs05RuCdPbdhiPtJ6egG6h31bIQg0p/rAdRBNC67vmMpC55BGH6WhGU1JQRODY+PjXv9Cw=="
+  "version": "2.7.2",
+  "file": "ex9-2.7.2.asar",
+  "size": 11453325,
+  "sha256": "6df8eddf1e06f59cd258433fe6ea0c87d91968ff5984646ded3d9869b3e9915c",
+  "notes": "The bar at the top is fixed, EX9 recovers by itself when the internet returns, and it works less in the background.",
+  "signature": "XVnB/UKAXAFMhdvzI1k8sd1X5GHLqIJcyfpOCY+qaDWcLAWcRSeydZqzNffRPDAip3pa3v4J9IO90beQpguQAw=="
 }
